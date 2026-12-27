@@ -1,0 +1,48 @@
+# =============================================================================
+# Generated 3D Print, CAD, and Render Artifacts
+# Rebuild everything deterministically from source via:
+#   python3 scripts/build_all.py      (or: make all / make renders)
+# Or download pre-built binaries from GitHub Releases.
+# =============================================================================
+
+# 3D meshes & slicer plates
+*.stl
+*.STL
+*.3mf
+*.3MF
+*.obj
+*.glb
+*.gcode
+
+# B-Rep CAD exchanges & native FreeCAD binary projects / backups
+*.step
+*.STEP
+*.stp
+*.STP
+*.FCStd
+*.FCStd1
+*.FCBak
+
+# Heavy Blender scene files & uncompressed 1600x1200 PNG renders
+# (Lightweight web-optimized preview JPEGs live in docs/images/ and ARE tracked.)
+*.blend
+*.blend1
+*.blend2
+renders/*.png
+renders/blender/
+
+# Release bundle staging
+dist/
+
+# Python / Virtualenvs / OS / Editor junk
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
