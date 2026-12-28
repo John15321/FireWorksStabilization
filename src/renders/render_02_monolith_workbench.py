@@ -1,13 +1,27 @@
+"""
+Blender 4.3 Cycles photorealistic showcase render 02:
+Honed concrete workbench close-up showing two Side-Printed Continuous-Fiber
+Bio-Organic Monolith units:
+  - Left (Bio-Emerald PETG, upright on its 8 needle tips): showcases the 5 split
+    45-deg mitered bio-feather vibration-damping tongues, in-plane root gussets,
+    sweeping hollow concave bio-arch, and sculpted 3-cell trabecular side wall.
+  - Right (Safety Orange PETG, resting flat on its side in exact zero-support
+    Z=64 mm print orientation): showcases the continuous XY filament flow,
+    8 alternating 14 mm needle darts, 45-deg vaulted top trabecular wall, and
+    self-supporting vertical bio-leaf cutouts.
+"""
 from pathlib import Path
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-(REPO_ROOT / "renders" / "blender").mkdir(parents=True, exist_ok=True)
 import math
 import bpy
 from mathutils import Vector
 
-RIB_STL = str(REPO_ROOT / "print/twin/twin_rib.stl")
-BAR_STL = str(REPO_ROOT / "print/twin/twin_crossbar.stl")
-OUT_PNG = str(REPO_ROOT / "renders/makerworld_02_twin_workbench_detail.png")
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+(REPO_ROOT / "renders" / "blender").mkdir(parents=True, exist_ok=True)
+
+UPRIGHT_STL = str(REPO_ROOT / "print" / "bio_monolith_upright.stl")
+SIDE_STL = str(REPO_ROOT / "print" / "bio_monolith.stl")
+OUT_PNG = str(REPO_ROOT / "renders" / "makerworld_02_monolith_workbench_detail.png")
+OUT_BLEND = str(REPO_ROOT / "renders" / "blender" / "makerworld_02_monolith_workbench_detail.blend")
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -26,7 +40,7 @@ try:
     scene.view_settings.look = "AgX - Medium High Contrast"
 except Exception:
     pass
-scene.view_settings.exposure = -0.20
+scene.view_settings.exposure = -0.26
 
 world = bpy.data.worlds.new("WorkshopWorld")
 scene.world = world
@@ -36,10 +50,11 @@ wn.clear()
 w_out = wn.new("ShaderNodeOutputWorld")
 w_bg = wn.new("ShaderNodeBackground")
 w_bg.inputs["Color"].default_value = (0.18, 0.19, 0.22, 1.0)
-w_bg.inputs["Strength"].default_value = 0.22
+w_bg.inputs["Strength"].default_value = 0.24
 world.node_tree.links.new(w_bg.outputs["Background"], w_out.inputs["Surface"])
 
-def make_fdm_petg_mat(name, base_rgba, roughness=0.25, coat=0.45):
+
+def make_fdm_petg_mat(name, base_rgba, roughness=0.24, coat=0.45, layer_tilt_deg=0.0):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -50,18 +65,22 @@ def make_fdm_petg_mat(name, base_rgba, roughness=0.25, coat=0.45):
         bsdf.inputs["Coat Weight"].default_value = coat
         bsdf.inputs["Coat Roughness"].default_value = 0.16
     tc = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Rotation"].default_value = (0.0, math.radians(layer_tilt_deg), 0.0)
     wave = nt.nodes.new("ShaderNodeTexWave")
     wave.wave_type = "BANDS"
     wave.bands_direction = "Z"
-    wave.inputs["Scale"].default_value = 640.0
-    wave.inputs["Distortion"].default_value = 0.35
+    wave.inputs["Scale"].default_value = 600.0
+    wave.inputs["Distortion"].default_value = 0.30
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.11
+    bump.inputs["Strength"].default_value = 0.10
     bump.inputs["Distance"].default_value = 0.0004
-    nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
+    nt.links.new(tc.outputs["Object"], mapping.inputs["Vector"])
+    nt.links.new(mapping.outputs["Vector"], wave.inputs["Vector"])
     nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
+
 
 mat_bench = bpy.data.materials.new("Honed_Concrete_Bench")
 mat_bench.use_nodes = True
@@ -95,8 +114,8 @@ bnt.links.new(brmap.outputs["Result"], bbsdf.inputs["Roughness"])
 bnt.links.new(bn2.outputs["Fac"], bbump.inputs["Height"])
 bnt.links.new(bbump.outputs["Normal"], bbsdf.inputs["Normal"])
 
-mat_orange = make_fdm_petg_mat("PETG_Orange",   (0.86, 0.14, 0.01, 1.0), roughness=0.24, coat=0.45)
-mat_bridge = make_fdm_petg_mat("PETG_Charcoal", (0.045, 0.050, 0.058, 1.0), roughness=0.28, coat=0.35)
+mat_emerald = make_fdm_petg_mat("PETG_BioEmerald", (0.010, 0.27, 0.13, 1.0), roughness=0.25, coat=0.40, layer_tilt_deg=90.0)
+mat_orange = make_fdm_petg_mat("PETG_SafetyOrange", (0.82, 0.125, 0.008, 1.0), roughness=0.25, coat=0.42, layer_tilt_deg=0.0)
 
 bpy.ops.mesh.primitive_plane_add(size=3.0, location=(0.0, 0.0, 0.0))
 bpy.context.active_object.data.materials.append(mat_bench)
@@ -108,73 +127,25 @@ mat_wall.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_valu
 bpy.ops.mesh.primitive_plane_add(size=4.0, location=(0.0, 0.85, 0.5), rotation=(math.radians(90.0), 0.0, 0.0))
 bpy.context.active_object.data.materials.append(mat_wall)
 
-bpy.ops.wm.stl_import(filepath=RIB_STL, global_scale=0.001)
-src_rib = bpy.context.active_object
-src_rib.data.materials.append(mat_orange)
-src_rib.hide_render = True
-src_rib.hide_viewport = True
+# 1) LEFT HERO: Bio-Emerald Monolith standing upright on its 8 needle tips (Z = +0.014 m)
+#    Yaw +142 deg aims the 5 split 45-deg mitered tongues & root gussets forward-right toward camera
+#    while keeping the sweeping concave bio-arch and 3 trabecular cells in crisp 3/4 profile!
+bpy.ops.wm.stl_import(filepath=UPRIGHT_STL, global_scale=0.001)
+mono_left = bpy.context.active_object
+mono_left.name = "Monolith_Upright_Emerald"
+mono_left.data.materials.append(mat_emerald)
+mono_left.location = (-0.068, -0.008, 0.014)
+mono_left.rotation_euler = (0.0, 0.0, math.radians(142.0))
 
-bpy.ops.wm.stl_import(filepath=BAR_STL, global_scale=0.001)
-src_bar = bpy.context.active_object
-src_bar.data.materials.append(mat_bridge)
-src_bar.hide_render = True
-src_bar.hide_viewport = True
+# 2) RIGHT HERO: Safety Orange Monolith lying FLAT ON ITS SIDE (exact Z=0..64 mm 0-support print pose!)
+#    Rotated so all 8 alternating 14 mm needle darts, 3 trabecular cells & concave bio-arch face camera
+bpy.ops.wm.stl_import(filepath=SIDE_STL, global_scale=0.001)
+mono_right = bpy.context.active_object
+mono_right.name = "Monolith_SidePrint_Orange"
+mono_right.data.materials.append(mat_orange)
+mono_right.location = (0.068, -0.024, 0.0)
+mono_right.rotation_euler = (0.0, 0.0, math.radians(-18.0))
 
-# 1) LEFT HERO: Fully assembled Bridged Twin-Rib standing flush on its 6 short 8 mm sharp spikes (Z = 0.008!)
-root = bpy.data.objects.new("Assembled_Twin", None)
-scene.collection.objects.link(root)
-root.location = (-0.078, 0.008, 0.008)
-root.rotation_euler = (0.0, 0.0, math.radians(-30.0))
-
-for tag, y_off in [("L", -0.018), ("R", 0.028)]:
-    r = src_rib.copy()
-    r.data = src_rib.data
-    r.hide_render = False
-    r.hide_viewport = False
-    scene.collection.objects.link(r)
-    r.parent = root
-    r.location = (0.0, y_off, 0.0)
-    r.rotation_euler = (math.radians(90.0), 0.0, 0.0)
-
-fb = src_bar.copy()
-fb.data = src_bar.data
-fb.hide_render = False
-fb.hide_viewport = False
-scene.collection.objects.link(fb)
-fb.parent = root
-fb.location = (0.084, 0.0, 0.0036)
-fb.rotation_euler = (0.0, 0.0, math.radians(90.0))
-
-ub_h = bpy.data.objects.new("UB_H", None)
-scene.collection.objects.link(ub_h)
-ub_h.parent = root
-ub_h.location = (0.0041, 0.0, 0.084)
-ub_h.rotation_euler = (0.0, math.radians(90.0), 0.0)
-ub = src_bar.copy()
-ub.data = src_bar.data
-ub.hide_render = False
-ub.hide_viewport = False
-scene.collection.objects.link(ub)
-ub.parent = ub_h
-ub.rotation_euler = (0.0, 0.0, math.radians(90.0))
-
-# 2) RIGHT: Print-flat orange rib + 2 self-tightening tapered charcoal dovetail bridges
-r_flat = src_rib.copy()
-r_flat.data = src_rib.data
-r_flat.hide_render = False
-r_flat.hide_viewport = False
-scene.collection.objects.link(r_flat)
-r_flat.location = (0.092, 0.048, 0.0)
-r_flat.rotation_euler = (0.0, 0.0, math.radians(150.0))
-
-for bx, by, bang in [(0.055, -0.048, 16.0), (0.088, -0.082, -10.0)]:
-    b_flat = src_bar.copy()
-    b_flat.data = src_bar.data
-    b_flat.hide_render = False
-    b_flat.hide_viewport = False
-    scene.collection.objects.link(b_flat)
-    b_flat.location = (bx, by, 0.0)
-    b_flat.rotation_euler = (0.0, 0.0, math.radians(bang))
 
 def add_light(name, loc, target, energy, sx, sy, color):
     ld = bpy.data.lights.new(name, type="AREA")
@@ -188,22 +159,23 @@ def add_light(name, loc, target, energy, sx, sy, color):
     lo.location = loc
     lo.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 
-add_light("WindowKey", (-0.55, -0.45, 0.45), (0.01, 0.0, 0.03), 18.0, 0.65, 0.55, (1.0, 0.96, 0.90))
-add_light("CoolFill",  ( 0.60, -0.30, 0.48), (0.01, 0.0, 0.03),  6.5, 0.55, 0.40, (0.86, 0.93, 1.0))
-add_light("BackRim",   ( 0.08,  0.55, 0.36), (0.01, 0.0, 0.04), 11.0, 0.60, 0.25, (1.0, 0.94, 0.86))
+
+add_light("WindowKey", (-0.55, -0.48, 0.48), (0.01, 0.0, 0.04), 20.0, 0.65, 0.55, (1.0, 0.96, 0.90))
+add_light("CoolFill",  ( 0.62, -0.35, 0.50), (0.01, 0.0, 0.04),  7.5, 0.55, 0.42, (0.86, 0.93, 1.0))
+add_light("BackRim",   ( 0.08,  0.58, 0.40), (0.01, 0.0, 0.05), 13.0, 0.65, 0.28, (1.0, 0.94, 0.86))
 
 cam_data = bpy.data.cameras.new("WorkbenchCam")
-cam_data.lens = 64.0
+cam_data.lens = 54.0
 cam_data.dof.use_dof = True
-cam_data.dof.focus_distance = 0.47
-cam_data.dof.aperture_fstop = 4.0
+cam_data.dof.focus_distance = 0.58
+cam_data.dof.aperture_fstop = 5.6
 cam_obj = bpy.data.objects.new("WorkbenchCam", cam_data)
 scene.collection.objects.link(cam_obj)
-cam_obj.location = (0.015, -0.46, 0.20)
-cam_target = Vector((0.010, 0.002, 0.032))
+cam_obj.location = (0.015, -0.56, 0.25)
+cam_target = Vector((0.012, 0.008, 0.044))
 cam_obj.rotation_euler = (cam_target - cam_obj.location).to_track_quat("-Z", "Y").to_euler()
 scene.camera = cam_obj
 
-bpy.ops.wm.save_as_mainfile(filepath=str(REPO_ROOT / "renders" / "blender" / "makerworld_02_twin_workbench_detail.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
 scene.render.filepath = OUT_PNG
 bpy.ops.render.render(write_still=True)

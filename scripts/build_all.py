@@ -3,23 +3,23 @@
 Programmable artifact builder & restorer for FireWorksStabilization.
 
 Regenerates all gitignored binary artifacts deterministically from source:
-  - Build123d B-Rep STEP & watertight STL meshes (Bridged Twin-Rib, Single-Rib, Variants)
-  - Ready-to-slice Bambu Lab P2S PETG .3mf project files
-  - Native parametric FreeCAD .FCStd document (with Params spreadsheet + live App::Link assembly)
-  - Optional OpenSCAD verification / STL export
-  - Optional Blender 4.x Cycles photorealistic .blend scenes & 1600x1200 PNG renders
-  - Optional release artifact ZIP bundle in dist/
+  - Build123d B-Rep STEP & watertight STL meshes -> cad/, print/
+  - Ready-to-slice Bambu Lab P2S PETG .3mf plates (1x test + 4x pinwheel, 0 supports) -> print/
+  - Native parametric FreeCAD .FCStd (Params spreadsheet + live 4-side App::Link) -> cad/
+  - OpenSCAD customizer verification -> print/monolith_openscad_single.stl
+  - Photorealistic Blender 4.x Cycles .blend scenes & 1600x1200 PNG renders -> renders/
+  - Release artifact ZIP bundle + MakerWorld upload staging directory -> dist/
 
 Examples:
-  python3 scripts/build_all.py                 # Rebuild all CAD, STL, STEP, 3MF & FreeCAD files
-  python3 scripts/build_all.py --only twin     # Rebuild only the flagship Bridged Twin-Rib files
-  python3 scripts/build_all.py --only freecad  # Rebuild only the parametric FreeCAD .FCStd
-  python3 scripts/build_all.py --all           # Rebuild everything including Blender renders
-  python3 scripts/build_all.py --bundle        # Build CAD/FreeCAD + create dist/ release ZIP
+  python3 scripts/build_all.py                   # Rebuild STEP, STL, .3mf, and FreeCAD .FCStd
+  python3 scripts/build_all.py --bundle          # Rebuild artifacts + dist/ release ZIP & MakerWorld kit
+  python3 scripts/build_all.py --only openscad   # Verify OpenSCAD customizer
+  python3 scripts/build_all.py --all             # Rebuild CAD, FreeCAD, and Blender renders
 """
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -34,32 +34,19 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Declarative Build123d export manifest: (group, script_relpath, symbol, step_out, stl_out)
 CAD_TARGETS: list[tuple[str, str, str, str | None, str | None]] = [
-    # Flagship Bridged Twin-Rib Edition
-    ("twin", "src/twin/twin_rib.py", "part", "cad/twin/twin_rib.step", "print/twin/twin_rib.stl"),
-    ("twin", "src/twin/twin_crossbar.py", "part", "cad/twin/twin_crossbar.step", "print/twin/twin_crossbar.stl"),
-    ("twin", "src/twin/twin_setup_preview.py", "result", "cad/assemblies/twin_setup_preview.step", None),
-    # Lightweight Single-Rib Edition
-    ("single", "src/firework_stabilizer_lawn.py", "part", "cad/firework_stabilizer_lawn.step", "print/firework_stabilizer_lawn.stl"),
-    ("single", "src/plate_4x_lawn_p2s.py", "result", "cad/plate_4x_lawn_p2s.step", "print/plate_4x_lawn_p2s.stl"),
-    ("single", "src/plate_2x_lawn.py", "result", "cad/plate_2x_lawn.step", "print/plate_2x_lawn.stl"),
-    ("single", "src/firework_setup_preview.py", "result", "cad/assemblies/firework_setup_preview.step", None),
-    ("single", "src/showcase_multisize.py", "result", "cad/assemblies/showcase_multisize.step", None),
-    # Alternative Variants
-    ("variants", "src/variants/firework_stabilizer_flat_peg.py", "part", "cad/variants/firework_stabilizer_flat_peg.step", "print/variants/firework_stabilizer_flat_peg.stl"),
-    ("variants", "src/variants/plate_4x_flat_peg.py", "result", "cad/variants/plate_4x_flat_peg.step", "print/variants/plate_4x_flat_peg.stl"),
-    ("variants", "src/variants/firework_stabilizer_spike.py", "part", "cad/variants/firework_stabilizer_spike.step", "print/variants/firework_stabilizer_spike.stl"),
-    ("variants", "src/variants/plate_4x_spike.py", "result", "cad/variants/plate_4x_spike.step", "print/variants/plate_4x_spike.stl"),
+    ("monolith", "src/monolith/bio_monolith.py", "part", "cad/bio_monolith.step", "print/bio_monolith.stl"),
+    ("monolith", "src/monolith/bio_monolith.py", "part_upright", "cad/bio_monolith_upright.step", "print/bio_monolith_upright.stl"),
+    ("monolith", "src/monolith/monolith_setup_preview.py", "result", "cad/assemblies/monolith_setup_preview.step", None),
 ]
 
 THREEMF_SCRIPTS: list[tuple[str, str]] = [
-    ("twin", "src/twin/export_twin_bambu_3mf.py"),
-    ("single", "src/export_bambu_3mf.py"),
+    ("monolith", "src/monolith/export_monolith_bambu_3mf.py"),
 ]
 
 BLENDER_SCRIPTS: list[str] = [
-    "src/renders/render_01_lawn.py",
-    "src/renders/render_02_workbench.py",
-    "src/renders/render_03_p2s_plate.py",
+    "src/renders/render_01_monolith_lawn.py",
+    "src/renders/render_02_monolith_workbench.py",
+    "src/renders/render_03_monolith_p2s_plate.py",
 ]
 
 
@@ -127,7 +114,6 @@ def build_cad_groups(cad_python: str, groups: set[str]) -> None:
         return
 
     print(f"\n=== [1/4] Building Build123d STEP/STL targets ({', '.join(sorted(groups))}) ===")
-    # Execute all selected Build123d scripts inside one Python process for speed
     worker_code = textwrap.dedent(
         """
         import json, runpy, sys
@@ -136,12 +122,14 @@ def build_cad_groups(cad_python: str, groups: set[str]) -> None:
 
         repo = Path(sys.argv[1])
         targets = json.loads(sys.argv[2])
+        cache = {}
 
         for group, script_rel, sym, step_rel, stl_rel in targets:
             script_path = repo / script_rel
-            print(f"  -> [{group}] {script_rel}", flush=True)
-            ns = runpy.run_path(str(script_path), run_name="__main__")
-            shape = ns.get(sym)
+            if script_rel not in cache:
+                print(f"  -> [{group}] {script_rel}", flush=True)
+                cache[script_rel] = runpy.run_path(str(script_path), run_name="__main__")
+            shape = cache[script_rel].get(sym)
             if shape is None:
                 raise RuntimeError(f"{script_rel} did not define `{sym}`")
             if step_rel:
@@ -156,7 +144,6 @@ def build_cad_groups(cad_python: str, groups: set[str]) -> None:
                 print(f"       STL:  {stl_rel} ({out_stl.stat().st_size:,} B)", flush=True)
         """
     )
-    import json
 
     subprocess.run(
         [cad_python, "-c", worker_code, str(REPO_ROOT), json.dumps(selected)],
@@ -164,7 +151,6 @@ def build_cad_groups(cad_python: str, groups: set[str]) -> None:
         check=True,
     )
 
-    # Export Bambu Studio .3mf plates
     mf_selected = [s for g, s in THREEMF_SCRIPTS if g in groups]
     if mf_selected:
         print("\n=== [2/4] Generating Bambu Lab P2S PETG .3mf plates ===")
@@ -179,10 +165,10 @@ def build_freecad() -> None:
     if not cmd:
         print("  SKIP: freecadcmd not found in PATH or Flatpak (install FreeCAD to rebuild .FCStd).")
         return
-    script = REPO_ROOT / "src" / "twin" / "build_freecad_parametric.py"
+    script = REPO_ROOT / "src" / "monolith" / "build_freecad_parametric.py"
+    print(f"  -> {script.relative_to(REPO_ROOT)}", flush=True)
     subprocess.run(cmd + [str(script)], cwd=str(REPO_ROOT), check=True)
-    # Remove any .FCBak files FreeCAD may leave beside the .FCStd
-    for bak in (REPO_ROOT / "cad" / "twin").glob("*.FCBak"):
+    for bak in (REPO_ROOT / "cad").glob("*.FCBak"):
         bak.unlink(missing_ok=True)
 
 
@@ -192,8 +178,8 @@ def verify_openscad() -> None:
     if not openscad:
         print("  SKIP: openscad not found in PATH.")
         return
-    scad = REPO_ROOT / "cad" / "twin" / "firework_stabilizer_twin_makerworld.scad"
-    out_stl = REPO_ROOT / "print" / "twin" / "twin_openscad_plate.stl"
+    scad = REPO_ROOT / "cad" / "firework_stabilizer_monolith_makerworld.scad"
+    out_stl = REPO_ROOT / "print" / "monolith_openscad_single.stl"
     out_stl.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([openscad, "-o", str(out_stl), str(scad)], cwd=str(REPO_ROOT), check=True)
     print(f"  -> Verified OpenSCAD output: {out_stl.relative_to(REPO_ROOT)} ({out_stl.stat().st_size:,} B)")
@@ -218,9 +204,9 @@ def build_blender_renders(update_readme_jpgs: bool = False) -> None:
             from PIL import Image
             repo = Path(".")
             pairs = [
-                ("renders/makerworld_01_twin_multisize_lawn.png", "docs/images/01_twin_multisize_lawn.jpg"),
-                ("renders/makerworld_02_twin_workbench_detail.png", "docs/images/02_twin_workbench_detail.jpg"),
-                ("renders/makerworld_03_twin_p2s_plate.png", "docs/images/03_twin_p2s_plate.jpg"),
+                ("renders/makerworld_01_monolith_multisize_lawn.png", "docs/images/01_monolith_multisize_lawn.jpg"),
+                ("renders/makerworld_02_monolith_workbench_detail.png", "docs/images/02_monolith_workbench_detail.jpg"),
+                ("renders/makerworld_03_monolith_p2s_plate.png", "docs/images/03_monolith_p2s_plate.jpg"),
             ]
             (repo / "docs" / "images").mkdir(parents=True, exist_ok=True)
             for src, dst in pairs:
@@ -233,23 +219,18 @@ def build_blender_renders(update_readme_jpgs: bool = False) -> None:
 
 
 def create_release_bundle() -> Path:
-    print("\n=== Packaging Release Artifacts Bundle ===")
+    print("\n=== Packaging Release Artifacts Bundle & MakerWorld Upload Kit ===")
     dist_dir = REPO_ROOT / "dist"
     dist_dir.mkdir(parents=True, exist_ok=True)
     bundle_path = dist_dir / "FireWorksStabilization-artifacts.zip"
 
     include_globs = [
-        "print/twin/*.3mf",
-        "print/twin/*.stl",
         "print/*.3mf",
         "print/*.stl",
-        "print/variants/*.stl",
-        "cad/twin/*.FCStd",
-        "cad/twin/*.scad",
-        "cad/twin/*.step",
-        "cad/assemblies/*.step",
+        "cad/*.FCStd",
+        "cad/*.scad",
         "cad/*.step",
-        "cad/variants/*.step",
+        "cad/assemblies/monolith_setup_preview.step",
     ]
     files: list[Path] = []
     for pattern in include_globs:
@@ -261,31 +242,57 @@ def create_release_bundle() -> Path:
         for f in files:
             zf.write(f, f.relative_to(REPO_ROOT))
     print(f"  -> Created {bundle_path.relative_to(REPO_ROOT)} ({bundle_path.stat().st_size / 1024:.1f} KB, {len(files)} files)")
+
+    mw_dir = dist_dir / "makerworld-upload"
+    if mw_dir.exists():
+        shutil.rmtree(mw_dir)
+    mw_dir.mkdir(parents=True, exist_ok=True)
+
+    mw_copies = [
+        ("renders/makerworld_01_monolith_multisize_lawn.png", "01_cover_multisize_lawn.png"),
+        ("renders/makerworld_02_monolith_workbench_detail.png", "02_workbench_detail.png"),
+        ("renders/makerworld_03_monolith_p2s_plate.png", "03_p2s_plate_4x.png"),
+        ("print/firework_stabilizer_monolith_4x_P2S_PETG.3mf", "firework_stabilizer_monolith_4x_P2S_PETG.3mf"),
+        ("print/firework_stabilizer_monolith_1x_test_P2S_PETG.3mf", "firework_stabilizer_monolith_1x_test_P2S_PETG.3mf"),
+        ("cad/firework_stabilizer_monolith_parametric.FCStd", "firework_stabilizer_monolith_parametric.FCStd"),
+        ("cad/firework_stabilizer_monolith_makerworld.scad", "firework_stabilizer_monolith_makerworld.scad"),
+        ("cad/bio_monolith.step", "bio_monolith.step"),
+        ("cad/bio_monolith_upright.step", "bio_monolith_upright.step"),
+        ("print/bio_monolith.stl", "bio_monolith.stl"),
+        ("print/plate_monolith_4x_p2s.stl", "plate_monolith_4x_p2s.stl"),
+    ]
+    copied = 0
+    for src_rel, dst_name in mw_copies:
+        src = REPO_ROOT / src_rel
+        if src.exists():
+            shutil.copy2(src, mw_dir / dst_name)
+            copied += 1
+    print(f"  -> Staged {mw_dir.relative_to(REPO_ROOT)}/ ({copied} upload-ready files)")
     return bundle_path
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Rebuild all FireWorksStabilization CAD, print, FreeCAD, and Blender artifacts.")
+    parser = argparse.ArgumentParser(description="Rebuild FireWorksStabilization CAD, print, FreeCAD, and Blender artifacts.")
     parser.add_argument(
         "--only",
         nargs="+",
-        choices=["twin", "single", "variants", "freecad", "openscad", "renders"],
+        choices=["monolith", "freecad", "openscad", "renders"],
         help="Build only the specified component(s).",
     )
-    parser.add_argument("--all", action="store_true", help="Build everything including slow Blender Cycles renders.")
+    parser.add_argument("--all", action="store_true", help="Build everything including Blender Cycles renders.")
     parser.add_argument("--update-readme-images", action="store_true", help="Re-encode docs/images/*.jpg after Blender renders.")
-    parser.add_argument("--bundle", action="store_true", help="Create dist/FireWorksStabilization-artifacts.zip.")
+    parser.add_argument("--bundle", action="store_true", help="Create dist/FireWorksStabilization-artifacts.zip and dist/makerworld-upload/.")
     args = parser.parse_args()
 
     t0 = time.time()
     if args.only:
         steps = set(args.only)
     elif args.all:
-        steps = {"twin", "single", "variants", "freecad", "renders"}
+        steps = {"monolith", "freecad", "renders"}
     else:
-        steps = {"twin", "single", "variants", "freecad"}
+        steps = {"monolith", "freecad"}
 
-    cad_groups = steps & {"twin", "single", "variants"}
+    cad_groups = steps & {"monolith"}
     if cad_groups:
         cad_py = find_cad_python()
         print(f"Using CAD Python: {cad_py}")

@@ -1,17 +1,17 @@
-.PHONY: setup all twin single variants freecad openscad renders bundle clean help
+.PHONY: setup all monolith freecad openscad renders bundle clean help
 
 PYTHON ?= python3
 
 help:
-	@echo "FireWorksStabilization — Programmable Artifact Restoration"
+	@echo "FireWorksStabilization: Programmable Artifact Restoration"
 	@echo ""
 	@echo "  make setup     Create .venv and install Build123d/trimesh/shapely"
-	@echo "  make all       Rebuild all STEP, STL, Bambu .3mf, and FreeCAD .FCStd files"
-	@echo "  make twin      Rebuild only the flagship Bridged Twin-Rib files"
-	@echo "  make freecad   Rebuild only the parametric FreeCAD (.FCStd) project"
-	@echo "  make openscad  Verify OpenSCAD customizer and export STL"
+	@echo "  make all       Rebuild Bio-Organic Monolith STEP, STL, .3mf, and FreeCAD .FCStd"
+	@echo "  make monolith  Rebuild only Build123d STEP, STL, and Bambu P2S .3mf plates"
+	@echo "  make freecad   Rebuild parametric FreeCAD (.FCStd) project"
+	@echo "  make openscad  Verify OpenSCAD customizer and export watertight STL"
 	@echo "  make renders   Regenerate Blender Cycles .blend scenes and 1600x1200 PNGs"
-	@echo "  make bundle    Build all CAD/print artifacts + dist/ release ZIP"
+	@echo "  make bundle    Build all artifacts + dist/ release ZIP and MakerWorld upload kit"
 	@echo "  make clean     Remove all gitignored generated artifacts"
 
 setup:
@@ -22,14 +22,8 @@ setup:
 all:
 	$(PYTHON) scripts/build_all.py
 
-twin:
-	$(PYTHON) scripts/build_all.py --only twin
-
-single:
-	$(PYTHON) scripts/build_all.py --only single
-
-variants:
-	$(PYTHON) scripts/build_all.py --only variants
+monolith:
+	$(PYTHON) scripts/build_all.py --only monolith
 
 freecad:
 	$(PYTHON) scripts/build_all.py --only freecad

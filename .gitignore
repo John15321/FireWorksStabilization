@@ -31,8 +31,9 @@
 renders/*.png
 renders/blender/
 
-# Release bundle staging
+# Release bundle staging & local helper scripts
 dist/
+local-scripts/
 
 # Python / Virtualenvs / OS / Editor junk
 .venv/

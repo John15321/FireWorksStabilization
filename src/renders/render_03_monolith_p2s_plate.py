@@ -1,13 +1,20 @@
+"""
+Blender 4.3 Cycles photorealistic showcase render 03:
+Full 4x Side-Printed Continuous-Fiber Bio-Organic Monolith pinwheel set
+(212 x 212 x 64 mm, 7.68 mm part gap, 22 mm bed margin, ZERO supports, ZERO brim)
+on a 256 x 256 mm Bambu Lab P2S golden Textured PEI build plate.
+"""
 from pathlib import Path
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-(REPO_ROOT / "renders" / "blender").mkdir(parents=True, exist_ok=True)
 import math
 import bpy
 from mathutils import Vector
 
-RIB_STL = str(REPO_ROOT / "print/twin/twin_rib.stl")
-BAR_STL = str(REPO_ROOT / "print/twin/twin_crossbar.stl")
-OUT_PNG = str(REPO_ROOT / "renders/makerworld_03_twin_p2s_plate.png")
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+(REPO_ROOT / "renders" / "blender").mkdir(parents=True, exist_ok=True)
+
+PLATE_STL = str(REPO_ROOT / "print" / "plate_monolith_4x_p2s.stl")
+OUT_PNG = str(REPO_ROOT / "renders" / "makerworld_03_monolith_p2s_plate.png")
+OUT_BLEND = str(REPO_ROOT / "renders" / "blender" / "makerworld_03_monolith_p2s_plate.blend")
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -26,7 +33,7 @@ try:
     scene.view_settings.look = "AgX - Medium High Contrast"
 except Exception:
     pass
-scene.view_settings.exposure = -0.22
+scene.view_settings.exposure = -0.30
 
 world = bpy.data.worlds.new("DeskWorld")
 scene.world = world
@@ -36,10 +43,11 @@ wn.clear()
 w_out = wn.new("ShaderNodeOutputWorld")
 w_bg = wn.new("ShaderNodeBackground")
 w_bg.inputs["Color"].default_value = (0.16, 0.18, 0.21, 1.0)
-w_bg.inputs["Strength"].default_value = 0.22
+w_bg.inputs["Strength"].default_value = 0.24
 world.node_tree.links.new(w_bg.outputs["Background"], w_out.inputs["Surface"])
 
-def make_fdm_petg_mat(name, base_rgba, roughness=0.25, coat=0.45):
+
+def make_fdm_petg_mat(name, base_rgba, roughness=0.24, coat=0.45):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -53,8 +61,8 @@ def make_fdm_petg_mat(name, base_rgba, roughness=0.25, coat=0.45):
     wave = nt.nodes.new("ShaderNodeTexWave")
     wave.wave_type = "BANDS"
     wave.bands_direction = "Z"
-    wave.inputs["Scale"].default_value = 640.0
-    wave.inputs["Distortion"].default_value = 0.30
+    wave.inputs["Scale"].default_value = 600.0
+    wave.inputs["Distortion"].default_value = 0.28
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.10
     bump.inputs["Distance"].default_value = 0.0004
@@ -62,6 +70,7 @@ def make_fdm_petg_mat(name, base_rgba, roughness=0.25, coat=0.45):
     nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
+
 
 mat_pei = bpy.data.materials.new("Bambu_Textured_PEI")
 mat_pei.use_nodes = True
@@ -130,8 +139,8 @@ mat_silk.use_nodes = True
 mat_silk.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = (0.85, 0.80, 0.65, 1.0)
 mat_silk.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value = 0.45
 
-mat_orange = make_fdm_petg_mat("PETG_Orange",   (0.86, 0.14, 0.01, 1.0), roughness=0.24, coat=0.45)
-mat_bridge = make_fdm_petg_mat("PETG_Charcoal", (0.045, 0.050, 0.058, 1.0), roughness=0.28, coat=0.35)
+# Bio-Emerald PETG (#1B9E6B) matching the embedded .3mf filament color on golden Textured PEI
+mat_emerald = make_fdm_petg_mat("PETG_BioEmerald", (0.010, 0.27, 0.13, 1.0), roughness=0.25, coat=0.38)
 
 bpy.ops.mesh.primitive_plane_add(size=3.0, location=(0.0, 0.0, -0.0022))
 bpy.context.active_object.data.materials.append(mat_desk)
@@ -164,37 +173,12 @@ for y_pos in (-0.123, 0.123):
     bpy.ops.object.transform_apply(scale=True)
     ln.data.materials.append(mat_silk)
 
-bpy.ops.wm.stl_import(filepath=RIB_STL, global_scale=0.001)
-src_rib = bpy.context.active_object
-src_rib.data.materials.append(mat_orange)
-src_rib.hide_render = True
-src_rib.hide_viewport = True
+bpy.ops.wm.stl_import(filepath=PLATE_STL, global_scale=0.001)
+plate_parts = bpy.context.active_object
+plate_parts.name = "BioMonolith_4x_Pinwheel"
+plate_parts.data.materials.append(mat_emerald)
+plate_parts.location = (0.0, 0.0, 0.0)
 
-bpy.ops.wm.stl_import(filepath=BAR_STL, global_scale=0.001)
-src_bar = bpy.context.active_object
-src_bar.data.materials.append(mat_bridge)
-src_bar.hide_render = True
-src_bar.hide_viewport = True
-
-for idx, ang in enumerate([0, 90, 180, 270]):
-    piv = bpy.data.objects.new(f"RibPivot_{idx}", None)
-    scene.collection.objects.link(piv)
-    piv.rotation_euler = (0.0, 0.0, math.radians(ang))
-    r = src_rib.copy()
-    r.data = src_rib.data
-    r.hide_render = False
-    r.hide_viewport = False
-    scene.collection.objects.link(r)
-    r.parent = piv
-    r.location = (-0.080, -0.098, 0.0)
-
-for dy in [-0.030, -0.010, 0.010, 0.030]:
-    b = src_bar.copy()
-    b.data = src_bar.data
-    b.hide_render = False
-    b.hide_viewport = False
-    scene.collection.objects.link(b)
-    b.location = (0.0, dy, 0.0)
 
 def add_light(name, loc, target, energy, sx, sy, color):
     ld = bpy.data.lights.new(name, type="AREA")
@@ -208,22 +192,23 @@ def add_light(name, loc, target, energy, sx, sy, color):
     lo.location = loc
     lo.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 
-add_light("Key",  (-0.35, -0.45, 0.58), (0.0, 0.0, 0.008), 18.0, 0.55, 0.45, (1.0, 0.96, 0.90))
-add_light("Fill", ( 0.45, -0.30, 0.48), (0.0, 0.0, 0.008),  7.0, 0.65, 0.45, (0.86, 0.93, 1.0))
-add_light("Rim",  ( 0.05,  0.55, 0.40), (0.0, 0.0, 0.008), 11.0, 0.70, 0.30, (1.0, 0.95, 0.88))
+
+add_light("Key",  (-0.40, -0.50, 0.62), (0.0, 0.0, 0.04), 22.0, 0.60, 0.50, (1.0, 0.96, 0.90))
+add_light("Fill", ( 0.52, -0.35, 0.52), (0.0, 0.0, 0.04),  9.0, 0.65, 0.45, (0.86, 0.93, 1.0))
+add_light("Rim",  ( 0.05,  0.58, 0.48), (0.0, 0.0, 0.04), 14.0, 0.72, 0.32, (1.0, 0.95, 0.88))
 
 cam_data = bpy.data.cameras.new("PlateCam")
-cam_data.lens = 54.0
+cam_data.lens = 48.0
 cam_data.dof.use_dof = True
-cam_data.dof.focus_distance = 0.54
-cam_data.dof.aperture_fstop = 4.5
+cam_data.dof.focus_distance = 0.64
+cam_data.dof.aperture_fstop = 7.1
 cam_obj = bpy.data.objects.new("PlateCam", cam_data)
 scene.collection.objects.link(cam_obj)
-cam_obj.location = (0.05, -0.38, 0.39)
-cam_target = Vector((0.0, -0.010, 0.005))
+cam_obj.location = (0.16, -0.47, 0.43)
+cam_target = Vector((0.0, -0.012, 0.032))
 cam_obj.rotation_euler = (cam_target - cam_obj.location).to_track_quat("-Z", "Y").to_euler()
 scene.camera = cam_obj
 
-bpy.ops.wm.save_as_mainfile(filepath=str(REPO_ROOT / "renders" / "blender" / "makerworld_03_twin_p2s_plate.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
 scene.render.filepath = OUT_PNG
 bpy.ops.render.render(write_still=True)

@@ -1,13 +1,20 @@
+"""
+Blender 4.3 Cycles photorealistic showcase render 01:
+Multi-size consumer firework cakes (including 95x95 mm Triplex Orkan, 135x135 mm
+medium 16-shot, and 180x145 mm 30-shot rectangular battery) stabilized by the
+Bio-Organic Monolith Stabilizer on a natural winter lawn.
+"""
 from pathlib import Path
-REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-(REPO_ROOT / "renders" / "blender").mkdir(parents=True, exist_ok=True)
 import math
 import bpy
 from mathutils import Vector
 
-RIB_STL = str(REPO_ROOT / "print/twin/twin_rib.stl")
-BAR_STL = str(REPO_ROOT / "print/twin/twin_crossbar.stl")
-OUT_PNG = str(REPO_ROOT / "renders/makerworld_01_twin_multisize_lawn.png")
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+(REPO_ROOT / "renders" / "blender").mkdir(parents=True, exist_ok=True)
+
+MONO_STL = str(REPO_ROOT / "print" / "bio_monolith_upright.stl")
+OUT_PNG = str(REPO_ROOT / "renders" / "makerworld_01_monolith_multisize_lawn.png")
+OUT_BLEND = str(REPO_ROOT / "renders" / "blender" / "makerworld_01_monolith_multisize_lawn.blend")
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -32,7 +39,7 @@ except Exception:
         scene.view_settings.look = "AgX - Medium High Contrast"
     except Exception:
         pass
-scene.view_settings.exposure = -2.15  # Deep, rich natural winter afternoon sunlight (zero highlight blowout!)
+scene.view_settings.exposure = -2.15
 
 # Crisp December Late-Afternoon Physical Nishita Sky
 world = bpy.data.worlds.new("WinterOutdoorSky")
@@ -46,7 +53,7 @@ w_bg = wn.new("ShaderNodeBackground")
 w_sky = wn.new("ShaderNodeTexSky")
 w_sky.sky_type = "NISHITA"
 w_sky.sun_disc = True
-w_sky.sun_size = math.radians(2.2)     # Slightly softer winter sun shadows
+w_sky.sun_size = math.radians(2.2)
 w_sky.sun_intensity = 0.72
 w_sky.sun_elevation = math.radians(20.0)
 w_sky.sun_rotation = math.radians(135.0)
@@ -57,6 +64,7 @@ w_sky.ozone_density = 1.3
 w_bg.inputs["Strength"].default_value = 0.60
 wl.new(w_sky.outputs["Color"], w_bg.inputs["Color"])
 wl.new(w_bg.outputs["Background"], w_out.inputs["Surface"])
+
 
 def make_fdm_petg_mat(name, base_rgba, roughness=0.25, coat=0.45):
     mat = bpy.data.materials.new(name)
@@ -69,21 +77,25 @@ def make_fdm_petg_mat(name, base_rgba, roughness=0.25, coat=0.45):
         bsdf.inputs["Coat Weight"].default_value = coat
         bsdf.inputs["Coat Roughness"].default_value = 0.16
     tc = nt.nodes.new("ShaderNodeTexCoord")
+    # Side-print FDM layer lines run parallel to the monolith width (local Y in upright pose)
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Rotation"].default_value = (math.radians(90.0), 0.0, 0.0)
     wave = nt.nodes.new("ShaderNodeTexWave")
     wave.wave_type = "BANDS"
     wave.bands_direction = "Z"
-    wave.inputs["Scale"].default_value = 640.0
-    wave.inputs["Distortion"].default_value = 0.30
+    wave.inputs["Scale"].default_value = 600.0
+    wave.inputs["Distortion"].default_value = 0.28
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.10
+    bump.inputs["Strength"].default_value = 0.09
     bump.inputs["Distance"].default_value = 0.0004
-    nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
+    nt.links.new(tc.outputs["Object"], mapping.inputs["Vector"])
+    nt.links.new(mapping.outputs["Vector"], wave.inputs["Vector"])
     nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
+
 def make_paper_wrap_mat(name, col_dark, col_light):
-    """Authentic matte printed firework box paper with subtle organic mottled grain & crease bump."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -114,6 +126,7 @@ def make_paper_wrap_mat(name, col_dark, col_light):
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
+
 def make_simple_mat(name, rgba, roughness=0.75, metallic=0.0, noise_scale=0.0, bump_str=0.0):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
@@ -135,20 +148,20 @@ def make_simple_mat(name, rgba, roughness=0.75, metallic=0.0, noise_scale=0.0, b
         nt.links.new(b.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
-# Deep, rich safety-orange PETG + dark charcoal bridges
-mat_orange = make_fdm_petg_mat("PETG_SafetyOrange", (0.78, 0.11, 0.006, 1.0), roughness=0.26, coat=0.42)
-mat_bridge = make_fdm_petg_mat("PETG_Charcoal",     (0.032, 0.036, 0.042, 1.0), roughness=0.30, coat=0.30)
 
-# Authentic consumer firework cake matte paper colors (rich navy, crimson, forest green)
-mat_cake_blue  = make_paper_wrap_mat("Wrap_Navy",    (0.015, 0.055, 0.22, 1.0), (0.030, 0.095, 0.34, 1.0))
-mat_cake_red   = make_paper_wrap_mat("Wrap_Crimson", (0.28,  0.015, 0.015, 1.0), (0.46,  0.032, 0.025, 1.0))
-mat_cake_green = make_paper_wrap_mat("Wrap_Forest",  (0.012, 0.11,  0.068, 1.0), (0.028, 0.18,  0.11,  1.0))
+# High-visibility Safety Orange PETG (contrasts cleanly against winter lawn & dark cake wraps)
+mat_orange = make_fdm_petg_mat("PETG_SafetyOrange", (0.80, 0.115, 0.006, 1.0), roughness=0.25, coat=0.44)
 
-mat_kraft     = make_simple_mat("Kraft_Cardboard", (0.26, 0.16, 0.075, 1.0), roughness=0.86, noise_scale=180.0, bump_str=0.06)
+# Authentic consumer firework cake matte paper wraps
+mat_cake_blue = make_paper_wrap_mat("Wrap_Navy", (0.015, 0.055, 0.22, 1.0), (0.030, 0.095, 0.34, 1.0))
+mat_cake_red = make_paper_wrap_mat("Wrap_Crimson", (0.28, 0.015, 0.015, 1.0), (0.46, 0.032, 0.025, 1.0))
+mat_cake_green = make_paper_wrap_mat("Wrap_Forest", (0.012, 0.11, 0.068, 1.0), (0.028, 0.18, 0.11, 1.0))
+
+mat_kraft = make_simple_mat("Kraft_Cardboard", (0.26, 0.16, 0.075, 1.0), roughness=0.86, noise_scale=180.0, bump_str=0.06)
 mat_tube_dark = make_simple_mat("Tube_Bore", (0.010, 0.008, 0.008, 1.0), roughness=0.92)
-mat_gold      = make_simple_mat("Foil_Gold", (0.72, 0.45, 0.07, 1.0), roughness=0.28, metallic=0.80, noise_scale=90.0, bump_str=0.02)
-mat_fuse      = make_simple_mat("Visco_Fuse", (0.06, 0.28, 0.04, 1.0), roughness=0.68, noise_scale=400.0, bump_str=0.08)
-mat_tape      = make_simple_mat("Fuse_Tape", (0.76, 0.20, 0.02, 1.0), roughness=0.42)
+mat_gold = make_simple_mat("Foil_Gold", (0.72, 0.45, 0.07, 1.0), roughness=0.28, metallic=0.80, noise_scale=90.0, bump_str=0.02)
+mat_fuse = make_simple_mat("Visco_Fuse", (0.06, 0.28, 0.04, 1.0), roughness=0.68, noise_scale=400.0, bump_str=0.08)
+mat_tape = make_simple_mat("Fuse_Tape", (0.76, 0.20, 0.02, 1.0), roughness=0.42)
 
 # Rich dark mossy winter earth underneath dense grass
 mat_soil = bpy.data.materials.new("Winter_Earth")
@@ -175,7 +188,7 @@ snt.links.new(sramp.outputs["Color"], sbsdf.inputs["Base Color"])
 snt.links.new(sn.outputs["Fac"], sbump.inputs["Height"])
 snt.links.new(sbump.outputs["Normal"], sbsdf.inputs["Normal"])
 
-# Dense winter grass blade shader (lush olive-green + dormant straw accents)
+# Dense winter grass blade shader
 mat_grass = bpy.data.materials.new("Winter_Grass_Blades")
 mat_grass.use_nodes = True
 gnt = mat_grass.node_tree
@@ -200,7 +213,7 @@ gnt.links.new(hinfo.outputs["Intercept"], mix_root.inputs["Factor"])
 gnt.links.new(gramp.outputs["Color"], mix_root.inputs["B"])
 gnt.links.new(mix_root.outputs["Result"], gbsdf.inputs["Base Color"])
 
-# 1) SINGLE SEAMLESS BACKYARD LAWN (no separate overlapping patch edge!)
+# 1) Seamless backyard lawn
 bpy.ops.mesh.primitive_grid_add(x_subdivisions=36, y_subdivisions=36, size=1.0, location=(0.0, 1.35, -0.003))
 lawn = bpy.context.active_object
 lawn.name = "Backyard_Lawn"
@@ -214,14 +227,14 @@ pset = lawn.particle_systems[-1].settings
 pset.type = "HAIR"
 pset.use_advanced_hair = False
 pset.count = 11000
-pset.hair_length = 0.026          # 2.6 cm crisp winter turf all the way to the fence!
+pset.hair_length = 0.025
 pset.hair_step = 3
 pset.root_radius = 0.0022
 pset.tip_radius = 0.00035
 pset.radius_scale = 1.0
 pset.material = 2
 pset.child_type = "SIMPLE"
-pset.rendered_child_count = 13    # 143,000 dense grass blades across the entire yard!
+pset.rendered_child_count = 13
 pset.child_radius = 0.038
 pset.child_length = 0.85
 pset.child_length_threshold = 0.25
@@ -229,9 +242,9 @@ pset.roughness_1 = 0.009
 pset.roughness_2 = 0.014
 pset.clump_factor = 0.18
 
-# 2) Authentic Weathered Timber Backyard Fence far in background (Y = 3.85 m, softly blurred by f/2.6 bokeh!)
+# 2) Weathered timber backyard fence in softly blurred background
 mat_fence = make_simple_mat("Weathered_Timber_Fence", (0.11, 0.085, 0.062, 1.0), roughness=0.88, noise_scale=18.0, bump_str=0.25)
-mat_post  = make_simple_mat("Fence_Post_Dark", (0.075, 0.058, 0.042, 1.0), roughness=0.90, noise_scale=15.0, bump_str=0.22)
+mat_post = make_simple_mat("Fence_Post_Dark", (0.075, 0.058, 0.042, 1.0), roughness=0.90, noise_scale=15.0, bump_str=0.22)
 for slat_i in range(-28, 29):
     sx = slat_i * 0.125
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(sx, 3.85, 0.65))
@@ -249,60 +262,29 @@ for rz in (0.35, 1.05):
     rail.scale = (7.2, 0.04, 0.075)
     rail.data.materials.append(mat_post)
 
-# 3) Import STL templates & build 3 differently-sized cakes with Bridged Twin-Rib stabilizers!
-bpy.ops.wm.stl_import(filepath=RIB_STL, global_scale=0.001)
-src_rib = bpy.context.active_object
-src_rib.data.materials.append(mat_orange)
-src_rib.hide_render = True
-src_rib.hide_viewport = True
+# 3) Import Bio-Organic Monolith upright STL
+bpy.ops.wm.stl_import(filepath=MONO_STL, global_scale=0.001)
+src_mono = bpy.context.active_object
+src_mono.name = "BioMonolith_Template"
+src_mono.data.materials.append(mat_orange)
+src_mono.hide_render = True
+src_mono.hide_viewport = True
 
-bpy.ops.wm.stl_import(filepath=BAR_STL, global_scale=0.001)
-src_bar = bpy.context.active_object
-src_bar.data.materials.append(mat_bridge)
-src_bar.hide_render = True
-src_bar.hide_viewport = True
 
-def spawn_twin_unit(name, parent, loc, yaw_deg):
-    root = bpy.data.objects.new(name, None)
-    scene.collection.objects.link(root)
-    if parent:
-        root.parent = parent
-    root.location = loc
-    root.rotation_euler = (0.0, 0.0, math.radians(yaw_deg))
+def spawn_monolith(name, parent, loc, yaw_deg):
+    obj = src_mono.copy()
+    obj.data = src_mono.data
+    obj.name = name
+    obj.hide_render = False
+    obj.hide_viewport = False
+    scene.collection.objects.link(obj)
+    obj.parent = parent
+    obj.location = loc
+    obj.rotation_euler = (0.0, 0.0, math.radians(yaw_deg))
 
-    for side_tag, y_off in [("L", -0.018), ("R", 0.028)]:
-        r = src_rib.copy()
-        r.data = src_rib.data
-        r.hide_render = False
-        r.hide_viewport = False
-        scene.collection.objects.link(r)
-        r.parent = root
-        r.location = (0.0, y_off, 0.0)
-        r.rotation_euler = (math.radians(90.0), 0.0, 0.0)
 
-    fb = src_bar.copy()
-    fb.data = src_bar.data
-    fb.hide_render = False
-    fb.hide_viewport = False
-    scene.collection.objects.link(fb)
-    fb.parent = root
-    fb.location = (0.084, 0.0, 0.0036)
-    fb.rotation_euler = (0.0, 0.0, math.radians(90.0))
+TONGUE_H = 0.0030
 
-    ub_h = bpy.data.objects.new(f"{name}_UBH", None)
-    scene.collection.objects.link(ub_h)
-    ub_h.parent = root
-    ub_h.location = (0.0041, 0.0, 0.084)
-    ub_h.rotation_euler = (0.0, math.radians(90.0), 0.0)
-    ub = src_bar.copy()
-    ub.data = src_bar.data
-    ub.hide_render = False
-    ub.hide_viewport = False
-    scene.collection.objects.link(ub)
-    ub.parent = ub_h
-    ub.rotation_euler = (0.0, 0.0, math.radians(90.0))
-
-TONGUE_H = 0.0028
 
 def build_cake_setup(name, wx, wy, h, nx, ny, tube_r, cx, cy, yaw_deg, wrap_mat):
     grp = bpy.data.objects.new(f"Cake_{name}", None)
@@ -320,7 +302,6 @@ def build_cake_setup(name, wx, wy, h, nx, ny, tube_r, cx, cy, yaw_deg, wrap_mat)
     box.data.materials.append(wrap_mat)
     box.parent = grp
 
-    # Two thin metallic foil accent bands
     for band_z, band_h in [(0.78, 0.014), (0.14, 0.006)]:
         bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, 0.0, TONGUE_H + h * band_z))
         band = bpy.context.active_object
@@ -378,10 +359,12 @@ def build_cake_setup(name, wx, wy, h, nx, ny, tube_r, cx, cy, yaw_deg, wrap_mat)
     ftape.data.materials.append(mat_tape)
     ftape.parent = grp
 
-    for dx, dy, ang, tag in [(wx/2, 0, 0, "E"), (-wx/2, 0, 180, "W"), (0, wy/2, 90, "N"), (0, -wy/2, 270, "S")]:
-        spawn_twin_unit(f"{name}_{tag}", grp, (dx, dy, 0.0), ang)
+    for dx, dy, ang, tag in [(wx / 2, 0, 0, "E"), (-wx / 2, 0, 180, "W"), (0, wy / 2, 90, "N"), (0, -wy / 2, 270, "S")]:
+        spawn_monolith(f"{name}_{tag}", grp, (dx, dy, 0.0), ang)
 
-build_cake_setup("Small_16shot",  0.100, 0.100, 0.120, 4, 4, 0.0095, -0.355,  0.045,  18.0, mat_cake_blue)
+
+# Compact 95x95 mm Orkan (left), medium 135x135 mm cake (center), large 180x145 mm battery (right)
+build_cake_setup("Orkan_95x95",   0.095, 0.095, 0.120, 4, 4, 0.0090, -0.355,  0.045,  18.0, mat_cake_blue)
 build_cake_setup("Medium_16shot", 0.135, 0.135, 0.150, 4, 4, 0.0122,  0.000, -0.025, -14.0, mat_cake_red)
 build_cake_setup("Large_30shot",  0.180, 0.145, 0.165, 6, 5, 0.0108,  0.385,  0.050, -24.0, mat_cake_green)
 
@@ -389,14 +372,14 @@ cam_data = bpy.data.cameras.new("DSLR_Hero")
 cam_data.lens = 52.0
 cam_data.dof.use_dof = True
 cam_data.dof.focus_distance = 1.50
-cam_data.dof.aperture_fstop = 2.6
+cam_data.dof.aperture_fstop = 2.8
 cam_obj = bpy.data.objects.new("DSLR_Hero", cam_data)
 scene.collection.objects.link(cam_obj)
-cam_obj.location = (0.02, -1.52, 0.42)
+cam_obj.location = (0.02, -1.52, 0.43)
 cam_target = Vector((0.015, 0.02, 0.065))
 cam_obj.rotation_euler = (cam_target - cam_obj.location).to_track_quat("-Z", "Y").to_euler()
 scene.camera = cam_obj
 
-bpy.ops.wm.save_as_mainfile(filepath=str(REPO_ROOT / "renders" / "blender" / "makerworld_01_twin_multisize_lawn.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
 scene.render.filepath = OUT_PNG
 bpy.ops.render.render(write_still=True)

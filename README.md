@@ -1,79 +1,73 @@
-# Universal Bridged Twin-Rib Firework Cake Stabilizer
+# Bio-Organic Monolith Firework Cake Stabilizer
 
-Universal, support-free, low-filament **3D-printable anti-tip lawn stabilizers** for square and rectangular consumer firework cakes (16-shot, 25-shot, 30+ shot) on cold, hard winter grass.
+Universal, single-piece, **support-free continuous-fiber 3D-printable anti-tip lawn stabilizers** for square and rectangular consumer firework cakes (from compact `95 x 95 mm` 16-shot cakes like Triplex Orkan up to large rectangular 30+ shot batteries) on cold, compacted winter grass.
 
-Designed as **parametric CAD-as-code** (`Build123d` + native `FreeCAD` + `OpenSCAD`) with **zero binary bloat in Git**: every `.stl`, `.step`, Bambu Studio `.3mf`, `.FCStd`, `.blend`, and full-res render is regenerable with a single command — or ready to download directly from [**GitHub Releases**](https://github.com/John15321/FireWorksStabilization/releases/latest).
+Designed as **parametric CAD-as-code** (`Build123d` + native `FreeCAD` + `OpenSCAD`) with **zero binary bloat in Git**: every `.stl`, `.step`, Bambu Studio `.3mf`, `.FCStd`, `.blend`, and full-res render regenerates deterministically from a single command, or downloads directly from [**GitHub Releases**](https://github.com/John15321/FireWorksStabilization/releases/latest).
 
-![Universal Bridged Twin-Rib Firework Cake Stabilizers holding small 10x10 cm, medium 13.5x13.5 cm, and large 18x14.5 cm firework cakes on winter grass](docs/images/01_twin_multisize_lawn.jpg)
+![Bio-Organic Monolith Firework Cake Stabilizers holding compact 95x95 mm, medium 135x135 mm, and large 180x145 mm firework cakes on winter grass](docs/images/01_monolith_multisize_lawn.jpg)
 
 ---
 
-## Why This Design?
+## Why the Side-Printed Continuous-Fiber Monolith (v2)?
 
-Small consumer firework cakes have a narrow base and can wobble or tip over on uneven, compacted December grass. Instead of printing a bulky custom box that fits only one firework size, this system uses **4 identical bridged twin-rib outrigger stands** — one placed against each side of the cake — so the **exact same print fits any cake from `10 × 10 cm` up to large rectangular multi-shot batteries**.
+Printing flat **on its side (`Z = 0..64 mm`)** aligns **100% of continuous unbroken PETG filament loops** directly along the real tipping, arch, tongue-root, and spike-root load paths, eliminating interlayer snap risk in freezing winter weather while requiring **zero supports and zero brim**:
 
-| Workbench Detail (Assembled & Dovetail Bridges) | Bambu Lab P2S Plate (2 Complete Units = 212 × 212 × 10 mm) |
+| Workbench Detail (Split Bio-Feather Tongues, 8 Needle Darts & Side-Print Layout) | Bambu Lab P2S Plate (Full 4x Pinwheel = 212 x 212 x 64 mm, 0 Supports) |
 | :---: | :---: |
-| ![Assembled Bridged Twin-Rib standing on its 6 short 8 mm sharp cleats beside a print-flat rib and two self-tightening dovetail bridges](docs/images/02_twin_workbench_detail.jpg) | ![4 ribs and 4 dovetail bridges nested on a 256 x 256 mm Bambu Lab P2S Textured PEI plate](docs/images/03_twin_p2s_plate.jpg) |
+| ![Two Bio-Organic Monolith stabilizers on a concrete workbench showing the 5 split 45-deg mitered bio-feather tongues, 8 alternating 14 mm needle darts, and flat side-print orientation](docs/images/02_monolith_workbench_detail.jpg) | ![All 4 Bio-Organic Monolith units nested flat on their sides in a 212 x 212 x 64 mm pinwheel on a 256 x 256 mm Bambu Lab P2S Textured PEI plate](docs/images/03_monolith_p2s_plate.jpg) |
 
 ### Key Features
-- **Bridged Twin-Rib Anti-Wobble Frame:** Two parallel `10 mm` triangulated L-ribs spaced `36 mm` apart (`56 mm` outer stance) locked together by **two identical self-tightening tapered dovetail bridges**. Eliminates sideways twisting on uneven grass.
-- **Wide Ground-First Anti-Tip Base:** `125 mm` ground base (`105 mm` outward foot + `20 mm` under-cake tongues) expands a typical `13 × 13 cm` cake's footprint to **`34 × 34 cm`**. The cake's own weight pins the tongues down while clearing adjacent sides even on compact `10 × 10 cm` cakes (`2.83 mm` clearance).
-- **6 Short, Razor-Pointy `8 mm` Turf Cleats per Side (24 Total):** Tapered in **both axes** (`4.0 mm` root → `0.7 × 0.9 mm` sharp needle tip) with `0%` overhangs. Short enough to sink completely into hard/compacted winter soil so the flat `125 × 56 mm` bridged foot seats flush rather than wobbling on stilts.
-- **Zero Glue, Zero Screws, Zero Supports:** Self-tightening dovetail tenons (`10.20 mm` tip → `10.65 mm` shoulder) slide on smoothly by hand and lock tight against positive center stops.
-- **Built-In Frozen-Ground Backups:**
-  - The **lower bridge** acts as a boot step pad (press all 6 cleats in at once) with a centered **`Ø6.5 mm` hole** for a standard tent peg or carpenter's nail.
-  - The **upper bridge** includes a centered **`Ø6.5 mm` hole** plus `3 mm` top retention lips for optional tie-down cord or tape.
-- **Fast, Flat Print:** Every part prints **100% flat at `10 mm` Z-height**. One plate (`212 × 212 × 10 mm`, ~70 g PETG) holds **2 complete bridged units** — fits `256 × 256 mm` (Bambu Lab P2S / X1 / P1 / A1) with `22 mm` margin and even fits `220 × 220 mm` beds. Print twice (~140 g PETG total) for all 4 sides.
+- **Continuous-Fiber Monolithic Strength (Zero Joints, Zero Wobble):** Single-piece `64 mm` wide, `96 mm` tall hollow concave bio-arch exoskeleton (`100 mm` outward foot expanding a `95 x 95 mm` cake to a **`295 x 295 mm`** ground stance). Because it prints flat on its side (`Z = 0..64 mm`), continuous XY extrusion loops run uninterrupted from the needle spikes through the foot, concave arch, backrest, and under-cake tongues.
+- **Closed-Box Trabecular Rigidity with Zero Supports:** Sculpted 3-cell organic bone-trabeculae walls close **both** sides (`4.0 mm` bed-side wall flat on PEI + `4.0 mm` top wall supported internally by a `45°` vaulted Gothic ceiling -> zero flat bridges, `1.23%` overhangs > `45°`, `0` knife edges).
+- **Perimeter-Tied `45°` Mitered Bio-Flex Under-Cake Panel:** `3.0 mm` thick panel with five `42.5°` self-supporting diagonal flex windows framed inside a continuous **`4.5 mm` outer mitered tie-rim**, `4.5 mm` solid root band, and an unbroken `64 mm` x `2.6 mm` in-plane root gusset. Retains compliance and vibration damping on uneven turf while sharing load across all ribs so individual tongues cannot snap off. Verified **`4.24 mm` adjacent** and **`22.00 mm` opposite** clearance on a `95 x 95 mm` Triplex Orkan cake.
+- **8 Alternating `14 mm` Needle Darts (32 Total per Set):** Staggered `3-2-3` grid of ultra-slender darts (`5.4 mm` root -> `0.85 x 1.00 mm` sharp tip) buttressed by `48°` self-supporting `-Z` root ribs. Prints 100% support-free with continuous XY fibers from foot to tip.
+- **Self-Supporting Bio-Leaf Cutouts & Peg Access:** Vertical vesica-piscis cutouts aligned with `+Z_print` lighten the backrest, foot deck, and concave arch (`93.1 cm³`, ~`95-100 g` PETG/unit) and double as tent-peg/nail holes on frozen ground.
+- **Single-Plate Full 4-Side Print (0 Supports, 0 Brim):** All **4 units** nest in a `212 x 212 x 64 mm` pinwheel (`7.68 mm` part gap, `22 mm` bed margin all around on a `256 x 256 mm` Bambu Lab P2S Textured PEI plate).
 
 ---
 
 ## Quick Start: Download or Rebuild Artifacts
 
-This repository intentionally `.gitignore`s heavy binary outputs (`.stl`, `.step`, `.3mf`, `.FCStd`, `.blend`, uncompressed `.png`) to keep Git history fast and clean. You have **two easy ways** to get every file:
+Heavy binary outputs (`.stl`, `.step`, `.3mf`, `.FCStd`, `.blend`, uncompressed `.png`) are `.gitignore`d to keep Git history lean.
 
-### Option A — Download Pre-Built Files (No Coding Required)
-Grab the ready-to-slice Bambu Lab P2S `.3mf`, native parametric FreeCAD `.FCStd`, STLs, and STEPs directly from the [**Latest GitHub Release**](https://github.com/John15321/FireWorksStabilization/releases/latest).
+### Option A: Download Pre-Built Files
+Grab ready-to-slice Bambu Lab P2S `.3mf` plates (`1x` test unit and full `4x` pinwheel), native parametric FreeCAD `.FCStd`, STLs, and STEPs from the [**Latest GitHub Release**](https://github.com/John15321/FireWorksStabilization/releases/latest).
 
-### Option B — Rebuild Everything Programmatically from Source
-One command regenerates **every** `.step`, `.stl`, Bambu Studio `.3mf`, and native parametric FreeCAD `.FCStd` deterministically:
-
+### Option B: Rebuild Everything Programmatically from Source
 ```bash
 # 1. One-time Python CAD environment setup (Python 3.11 / 3.12 recommended)
 make setup
 # (equivalent: python3 -m venv .venv && .venv/bin/pip install -r requirements-cad.txt)
 
-# 2. Rebuild ALL CAD (STEP), Print (STL), Bambu Studio (.3mf), and FreeCAD (.FCStd) artifacts
+# 2. Rebuild flagship Monolith STEP, STL, Bambu .3mf, and FreeCAD .FCStd files
 make all
 # (equivalent: python3 scripts/build_all.py)
 ```
 
 #### Selective Targets
 ```bash
-make twin       # Only the flagship Bridged Twin-Rib STEP, STL, and P2S .3mf
-make freecad    # Only the native parametric FreeCAD (.FCStd) document (requires FreeCAD)
-make single     # Lightweight single-rib edition STEP, STL, and P2S .3mf
-make variants   # Flat-bottom (pavement) and 75 mm deep-stake (soft mud) STLs/STEPs
-make openscad   # Compile & verify the OpenSCAD customizer (.scad -> STL)
-make renders    # Regenerate Blender 4.x Cycles .blend scenes & 1600x1200 PNG renders
-make bundle     # Build all CAD/print artifacts + dist/FireWorksStabilization-artifacts.zip
-make clean      # Remove all generated artifacts
+make monolith  # Only Build123d STEP, STL, and Bambu P2S .3mf plates
+make freecad   # Native parametric FreeCAD (.FCStd) project (requires FreeCAD)
+make openscad  # Compile & verify OpenSCAD customizer (.scad -> watertight STL)
+make renders   # Regenerate Blender 4.x Cycles .blend scenes & 1600x1200 PNG renders
+make bundle    # Build all artifacts + dist/ release ZIP & MakerWorld upload kit
+make clean     # Remove all generated artifacts
 ```
 
-> **Note:** `scripts/build_all.py` automatically detects `.venv`, `$CAD_PYTHON`, native or Flatpak `freecadcmd`, `openscad`, and `blender`.
+> `scripts/build_all.py` automatically detects `.venv`, `$CAD_PYTHON`, native or Flatpak `freecadcmd`, `openscad`, and `blender`.
 
 ---
 
-## Parametric Customization (Edit Dimensions Easily)
+## Parametric Customization
 
-Three parametric CAD workflows are supported out of the box:
+Three native parametric CAD workflows are included:
 
-1. **Native FreeCAD (`cad/twin/firework_stabilizer_twin_parametric.FCStd`):**
-   Rebuild via `make freecad` (or download from Releases). Open the **`Params`** spreadsheet inside FreeCAD and edit any parameter (`UprightHeight`, `FootLength`, `SpikeDepth`, `BridgeInnerSpan`, `DoveClearance`, `PegHoleDia`, etc.) — `TwinRib`, `TwinCrossbar`, and the live `AssembledUnit_Preview` (`App::Link`) recompute automatically.
-2. **OpenSCAD / MakerWorld Customizer ([`cad/twin/firework_stabilizer_twin_makerworld.scad`](cad/twin/firework_stabilizer_twin_makerworld.scad)):**
-   Tracked directly in Git (plain text). Open in OpenSCAD or upload to MakerWorld's Parametric Model Maker to tweak dimensions with sliders — including an `enable_spikes = false` toggle for flat concrete/pavement.
-3. **Build123d Python Source ([`src/twin/twin_rib.py`](src/twin/twin_rib.py), [`src/twin/twin_crossbar.py`](src/twin/twin_crossbar.py)):**
-   Edit top-level constants in Python and run `make twin` to re-export STEP, STL, and the collision-checked Bambu Lab P2S `.3mf`.
+1. **Native FreeCAD (`cad/firework_stabilizer_monolith_parametric.FCStd`):**
+   Rebuild via `make freecad` (or download from Releases). Edit any green cell in the **`Params`** spreadsheet (`Width`, `UprightHeight`, `FootLength`, `SpikeDepth`, `TongueMiterLim`, `PreviewCakeW`, etc.); `BioMonolith` (`PartDesign::Body`) and the live 4-side `Orkan4Side_Preview` (`App::Link`) recompute automatically.
+2. **OpenSCAD / MakerWorld Customizer ([`cad/firework_stabilizer_monolith_makerworld.scad`](cad/firework_stabilizer_monolith_makerworld.scad)):**
+   Tracked in Git as plain text. Supports `side_single`, `p2s_plate_4x`, `upright_single`, and `assembled_4x_cake` modes plus an `enable_spikes = false` toggle for flat pavement.
+3. **Build123d Python Source ([`src/monolith/bio_monolith.py`](src/monolith/bio_monolith.py)):**
+   Edit top-level constants and run `make monolith` to re-export STEP, STL, and collision-verified Bambu Lab P2S `.3mf` plates.
 
 ---
 
@@ -81,15 +75,16 @@ Three parametric CAD workflows are supported out of the box:
 
 | Setting | Recommended Value | Why |
 | --- | --- | --- |
-| **Printer / Plate** | Bambu Lab P2S (`256×256`, Textured PEI) or any `≥220×220` bed | `212 × 212 × 10 mm` footprint (`22 mm` margin on P2S) |
+| **Printer / Plate** | Bambu Lab P2S (`256 x 256 mm`, Textured PEI) | `212 x 212 x 64 mm` 4x pinwheel (`22 mm` bed margin) |
+| **Orientation** | **Flat on side (`Z = 0..64 mm`)** | Continuous XY extrusion loops across arch, tongues, and spikes |
 | **Material** | **PETG** (PLA also works) | Better impact toughness in freezing winter air |
-| **Layer Height** | `0.24 mm` | Fast print with strong layer adhesion |
-| **Wall Generator** | **`Arachne`** | Keeps the `0.7 mm` sharp cleat tips crisp |
-| **Wall Loops** | `3` | Solid truss arms and cleat roots |
-| **Top / Bottom Shells** | `4` / `4` | Fully solid under-cake tongues |
-| **Sparse Infill** | `15% Gyroid` | Smooth PETG extrusion with zero grid-crossing blobs |
-| **Supports / Brim** | **None** / **No Brim** | `0%` overhangs; clean sharp tips straight off the plate |
-| **Avoid Crossing Walls** | **Enabled** | Minimizes PETG stringing across cleats |
+| **Layer Height** | `0.24 mm` | Fast print with strong layer bonding |
+| **Wall Generator** | **`Arachne`** | Keeps `0.85 x 1.00 mm` needle dart tips sharp |
+| **Wall Loops** | `3` | Solid `3.0-4.0 mm` shells and trabecular walls |
+| **Top / Bottom Shells** | `4` / `4` | Solid bed-side and top trabecular side walls |
+| **Sparse Infill** | `15% Gyroid` | Smooth PETG extrusion with zero grid crossings |
+| **Supports / Brim** | **None / No Brim** | `1.28%` overhangs > `45°`; >`1,800 mm²` flat PEI contact per unit |
+| **Avoid Crossing Walls** | **Enabled** | Minimizes PETG stringing across needle darts and slots |
 
 ---
 
@@ -98,30 +93,27 @@ Three parametric CAD workflows are supported out of the box:
 ```text
 ├── scripts/
 │   └── build_all.py                 # Programmable artifact restorer CLI (STEP/STL/3MF/FCStd/Blender)
-├── Makefile                         # Convenience targets (setup, all, twin, freecad, renders, bundle, clean)
+├── Makefile                         # Convenience targets (setup, all, monolith, freecad, renders, bundle, clean)
 ├── requirements-cad.txt             # Python dependencies for Build123d / Trimesh / Shapely
 ├── src/
-│   ├── twin/                        # Flagship Bridged Twin-Rib Build123d, FreeCAD & 3MF generators
-│   ├── renders/                     # Reproducible Blender 4.x Cycles showcase scene scripts
-│   ├── variants/                    # Flat-bottom (pavement) & deep-stake (soft soil) Build123d scripts
-│   └── *.py                         # Lightweight Single-Rib edition & multi-size assembly scripts
+│   ├── monolith/                    # Bio-Organic Monolith Build123d, FreeCAD & 3MF generators
+│   └── renders/                     # Reproducible Blender 4.x Cycles showcase scene scripts
 ├── cad/
-│   └── twin/
-│       └── firework_stabilizer_twin_makerworld.scad   # OpenSCAD / MakerWorld Parametric Customizer
+│   └── firework_stabilizer_monolith_makerworld.scad   # OpenSCAD / MakerWorld Customizer
 ├── docs/
-│   ├── images/                      # Lightweight web-optimized JPEG previews for this README
+│   ├── images/                      # Web-optimized JPEG previews for this README
 │   └── MAKERWORLD_POST.md           # MakerWorld upload kit, policy checklist & listing copy
 └── LICENSE                          # CC BY-SA 4.0
 ```
 
-*(Generated directories `print/`, `cad/**/*.step`, `cad/**/*.FCStd`, `renders/*.png`, `renders/blender/`, and `dist/` are recreated automatically by `make all` / `make renders`.)*
+*(Generated outputs in `print/`, `cad/*.step`, `cad/*.FCStd`, `renders/*.png`, `renders/blender/`, and `dist/` are recreated automatically by `make all` / `make renders`.)*
 
 ---
 
 ## Safety Disclaimer
 
-This project is a **passive anti-tip ground stabilizer only**, intended solely to improve physical stability of legal, commercially manufactured consumer firework cakes. It is not a launcher, mortar, or pyrotechnic component. Always follow all local laws, set up on level ground well away from people, buildings, and vehicles, never lean over a firework, keep fuses unobstructed, and follow the firework manufacturer's instructions at all times. Use at your own risk.
+This project is a **passive anti-tip ground stabilizer only**, intended solely to improve physical stability of legal, commercially manufactured consumer firework cakes. It never alters, contains, or fires pyrotechnic components. Always follow local laws, set up on level ground well away from people, buildings, and vehicles, never lean over a firework, keep fuses unobstructed, and follow the firework manufacturer's instructions at all times. Use at your own risk.
 
 ## License
 
-Licensed under [CC BY-SA 4.0](LICENSE) — free to print, modify, and remix with attribution.
+Licensed under [CC BY-SA 4.0](LICENSE): free to print, modify, and remix with attribution.
