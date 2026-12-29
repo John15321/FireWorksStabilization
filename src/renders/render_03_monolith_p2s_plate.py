@@ -12,9 +12,9 @@ from mathutils import Vector
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 (REPO_ROOT / "renders" / "blender").mkdir(parents=True, exist_ok=True)
 
-PLATE_STL = str(REPO_ROOT / "print" / "plate_monolith_4x_p2s.stl")
-OUT_PNG = str(REPO_ROOT / "renders" / "makerworld_03_monolith_p2s_plate.png")
-OUT_BLEND = str(REPO_ROOT / "renders" / "blender" / "makerworld_03_monolith_p2s_plate.blend")
+PLATE_STL = str(REPO_ROOT / "print" / "firework_stabilizer_4x_plate.stl")
+OUT_PNG = str(REPO_ROOT / "renders" / "03_4x_plate_layout.png")
+OUT_BLEND = str(REPO_ROOT / "renders" / "blender" / "03_4x_plate_layout.blend")
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene

@@ -18,10 +18,10 @@ from mathutils import Vector
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 (REPO_ROOT / "renders" / "blender").mkdir(parents=True, exist_ok=True)
 
-UPRIGHT_STL = str(REPO_ROOT / "print" / "bio_monolith_upright.stl")
-SIDE_STL = str(REPO_ROOT / "print" / "bio_monolith.stl")
-OUT_PNG = str(REPO_ROOT / "renders" / "makerworld_02_monolith_workbench_detail.png")
-OUT_BLEND = str(REPO_ROOT / "renders" / "blender" / "makerworld_02_monolith_workbench_detail.blend")
+UPRIGHT_STL = str(REPO_ROOT / "print" / "firework_stabilizer_upright.stl")
+SIDE_STL = str(REPO_ROOT / "print" / "firework_stabilizer_single.stl")
+OUT_PNG = str(REPO_ROOT / "renders" / "02_workbench_detail.png")
+OUT_BLEND = str(REPO_ROOT / "renders" / "blender" / "02_workbench_detail.blend")
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene

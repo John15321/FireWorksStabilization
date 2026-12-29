@@ -6,7 +6,7 @@ Regenerates all gitignored binary artifacts deterministically from source:
   - Build123d B-Rep STEP & watertight STL meshes -> cad/, print/
   - Ready-to-slice Bambu Lab P2S PETG .3mf plates (1x test + 4x pinwheel, 0 supports) -> print/
   - Native parametric FreeCAD .FCStd (Params spreadsheet + live 4-side App::Link) -> cad/
-  - OpenSCAD customizer verification -> print/monolith_openscad_single.stl
+  - OpenSCAD customizer verification -> print/firework_stabilizer_openscad_check.stl
   - Photorealistic Blender 4.x Cycles .blend scenes & 1600x1200 PNG renders -> renders/
   - Release artifact ZIP bundle + MakerWorld upload staging directory -> dist/
 
@@ -34,9 +34,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Declarative Build123d export manifest: (group, script_relpath, symbol, step_out, stl_out)
 CAD_TARGETS: list[tuple[str, str, str, str | None, str | None]] = [
-    ("monolith", "src/monolith/bio_monolith.py", "part", "cad/bio_monolith.step", "print/bio_monolith.stl"),
-    ("monolith", "src/monolith/bio_monolith.py", "part_upright", "cad/bio_monolith_upright.step", "print/bio_monolith_upright.stl"),
-    ("monolith", "src/monolith/monolith_setup_preview.py", "result", "cad/assemblies/monolith_setup_preview.step", None),
+    ("monolith", "src/monolith/bio_monolith.py", "part", "cad/firework_stabilizer.step", "print/firework_stabilizer_single.stl"),
+    ("monolith", "src/monolith/bio_monolith.py", "part_upright", "cad/firework_stabilizer_upright.step", "print/firework_stabilizer_upright.stl"),
+    ("monolith", "src/monolith/monolith_setup_preview.py", "result", "cad/assemblies/firework_stabilizer_4side_preview.step", None),
 ]
 
 THREEMF_SCRIPTS: list[tuple[str, str]] = [
@@ -178,8 +178,8 @@ def verify_openscad() -> None:
     if not openscad:
         print("  SKIP: openscad not found in PATH.")
         return
-    scad = REPO_ROOT / "cad" / "firework_stabilizer_monolith_makerworld.scad"
-    out_stl = REPO_ROOT / "print" / "monolith_openscad_single.stl"
+    scad = REPO_ROOT / "cad" / "firework_stabilizer.scad"
+    out_stl = REPO_ROOT / "print" / "firework_stabilizer_openscad_check.stl"
     out_stl.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([openscad, "-o", str(out_stl), str(scad)], cwd=str(REPO_ROOT), check=True)
     print(f"  -> Verified OpenSCAD output: {out_stl.relative_to(REPO_ROOT)} ({out_stl.stat().st_size:,} B)")
@@ -204,9 +204,9 @@ def build_blender_renders(update_readme_jpgs: bool = False) -> None:
             from PIL import Image
             repo = Path(".")
             pairs = [
-                ("renders/makerworld_01_monolith_multisize_lawn.png", "docs/images/01_monolith_multisize_lawn.jpg"),
-                ("renders/makerworld_02_monolith_workbench_detail.png", "docs/images/02_monolith_workbench_detail.jpg"),
-                ("renders/makerworld_03_monolith_p2s_plate.png", "docs/images/03_monolith_p2s_plate.jpg"),
+                ("renders/01_lawn_multisize.png", "docs/images/01_lawn_multisize.jpg"),
+                ("renders/02_workbench_detail.png", "docs/images/02_workbench_detail.jpg"),
+                ("renders/03_4x_plate_layout.png", "docs/images/03_4x_plate_render.jpg"),
             ]
             (repo / "docs" / "images").mkdir(parents=True, exist_ok=True)
             for src, dst in pairs:
@@ -230,7 +230,7 @@ def create_release_bundle() -> Path:
         "cad/*.FCStd",
         "cad/*.scad",
         "cad/*.step",
-        "cad/assemblies/monolith_setup_preview.step",
+        "cad/assemblies/firework_stabilizer_4side_preview.step",
     ]
     files: list[Path] = []
     for pattern in include_globs:
@@ -249,17 +249,20 @@ def create_release_bundle() -> Path:
     mw_dir.mkdir(parents=True, exist_ok=True)
 
     mw_copies = [
-        ("renders/makerworld_01_monolith_multisize_lawn.png", "01_cover_multisize_lawn.png"),
-        ("renders/makerworld_02_monolith_workbench_detail.png", "02_workbench_detail.png"),
-        ("renders/makerworld_03_monolith_p2s_plate.png", "03_p2s_plate_4x.png"),
-        ("print/firework_stabilizer_monolith_4x_P2S_PETG.3mf", "firework_stabilizer_monolith_4x_P2S_PETG.3mf"),
-        ("print/firework_stabilizer_monolith_1x_test_P2S_PETG.3mf", "firework_stabilizer_monolith_1x_test_P2S_PETG.3mf"),
-        ("cad/firework_stabilizer_monolith_parametric.FCStd", "firework_stabilizer_monolith_parametric.FCStd"),
-        ("cad/firework_stabilizer_monolith_makerworld.scad", "firework_stabilizer_monolith_makerworld.scad"),
-        ("cad/bio_monolith.step", "bio_monolith.step"),
-        ("cad/bio_monolith_upright.step", "bio_monolith_upright.step"),
-        ("print/bio_monolith.stl", "bio_monolith.stl"),
-        ("print/plate_monolith_4x_p2s.stl", "plate_monolith_4x_p2s.stl"),
+        ("docs/images/04_print_plate_photo.jpg", "01_print_plate_photo.jpg"),
+        ("renders/01_lawn_multisize.png", "02_lawn_multisize_render.png"),
+        ("docs/images/05_cake_setup_photo.jpg", "03_cake_setup_photo.jpg"),
+        ("docs/images/06_spikes_detail_photo.jpg", "04_spikes_detail_photo.jpg"),
+        ("renders/02_workbench_detail.png", "05_workbench_detail_render.png"),
+        ("renders/03_4x_plate_layout.png", "06_4x_plate_layout_render.png"),
+        ("print/firework_stabilizer_4x_plate.3mf", "firework_stabilizer_4x_plate.3mf"),
+        ("print/firework_stabilizer_1x_single.3mf", "firework_stabilizer_1x_single.3mf"),
+        ("cad/firework_stabilizer.FCStd", "firework_stabilizer.FCStd"),
+        ("cad/firework_stabilizer.scad", "firework_stabilizer.scad"),
+        ("cad/firework_stabilizer.step", "firework_stabilizer.step"),
+        ("cad/firework_stabilizer_upright.step", "firework_stabilizer_upright.step"),
+        ("print/firework_stabilizer_single.stl", "firework_stabilizer_single.stl"),
+        ("print/firework_stabilizer_4x_plate.stl", "firework_stabilizer_4x_plate.stl"),
     ]
     copied = 0
     for src_rel, dst_name in mw_copies:

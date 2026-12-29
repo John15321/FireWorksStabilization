@@ -1,7 +1,7 @@
 """
 Generates the fully parametric native FreeCAD (.FCStd) document for the
 Side-Printed Continuous-Fiber Bio-Organic Monolith Firework Cake Stabilizer:
-  cad/firework_stabilizer_monolith_parametric.FCStd
+  cad/firework_stabilizer.FCStd
 
 Features:
   1. `Params` Spreadsheet with user-editable green cells and auto-computed derived
@@ -32,7 +32,7 @@ REPO_ROOT = (
     if "__file__" in globals()
     else Path.cwd()
 )
-OUT_FCSTD = REPO_ROOT / "cad" / "firework_stabilizer_monolith_parametric.FCStd"
+OUT_FCSTD = REPO_ROOT / "cad" / "firework_stabilizer.FCStd"
 OUT_FCSTD.parent.mkdir(parents=True, exist_ok=True)
 
 

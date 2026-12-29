@@ -15,7 +15,7 @@
 
 /* [Export Mode] */
 // Select which part, plate, or preview to generate
-part_mode = "side_single"; // ["side_single":Single Unit (Side-Print Z=64 mm, 0 Supports), "p2s_plate_4x":Full 4x Pinwheel Plate (212x212x64 mm Bambu P2S), "upright_single":Single Unit (Upright Preview), "assembled_4x_cake":4-Side Cake Setup Preview (Reference Only)]
+part_mode = "side_single"; // ["side_single":Single Unit (Side-Print Z=64 mm / 0 Supports), "p2s_plate_4x":Full 4x Pinwheel Plate (212x212x64 mm Bambu P2S), "upright_single":Single Unit (Upright Preview), "assembled_4x_cake":4-Side Cake Setup Preview (Reference Only)]
 
 /* [Main Dimensions (mm)] */
 // Print Z height & monolithic width (64 mm maxed for >= 95 x 95 mm cakes)
