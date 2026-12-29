@@ -1,4 +1,4 @@
-.PHONY: setup all monolith freecad openscad renders bundle clean help
+.PHONY: setup all monolith freecad openscad renders bundle test clean help
 
 PYTHON ?= python3
 
@@ -12,6 +12,7 @@ help:
 	@echo "  make openscad  Verify OpenSCAD customizer and export watertight STL"
 	@echo "  make renders   Regenerate Blender Cycles .blend scenes and 1600x1200 PNGs"
 	@echo "  make bundle    Build all artifacts + dist/ release ZIP and MakerWorld upload kit"
+	@echo "  make test      Run deliverable contract and MakerWorld hygiene tests"
 	@echo "  make clean     Remove all gitignored generated artifacts"
 
 setup:
@@ -36,6 +37,9 @@ renders:
 
 bundle:
 	$(PYTHON) scripts/build_all.py --bundle
+
+test:
+	"$$($(PYTHON) -c 'import sys; sys.path.insert(0, "scripts"); import build_all; print(build_all.find_cad_python())')" -m unittest discover -s tests -v
 
 clean:
 	rm -rf dist/
